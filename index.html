@@ -292,7 +292,7 @@ $('#close').onclick=()=>$('#auth').close();
 $('#apass').addEventListener('keydown',e=>e.key==='Enter'&&$('#go').click());
 $('#go').onclick=async()=>{
  const m=$('#amsg');m.className='msg';
- if(!ok)return m.textContent='Впишите URL и anon-ключ Supabase в начале скрипта (CFG).';
+ if(!ok)return m.textContent=typeof supabase==='undefined'?'Не загрузилась библиотека Supabase (cdn.jsdelivr.net). Проверьте интернет или блокировщик рекламы и обновите страницу.':'В файле не заполнен URL или ключ Supabase (CFG). Загрузите на GitHub свежий index.html.';
  const email=$('#aemail').value.trim(),pw=$('#apass').value;
  if(!email||pw.length<6)return m.textContent='Введите email и пароль от 6 символов';
  $('#go').disabled=true;

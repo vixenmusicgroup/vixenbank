@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vixen Банк</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦊</text></svg>">
+<style>
+:root{--bg:#190d1e;--bg2:#241230;--panel:#2d1839;--line:#4a2d5a;--txt:#fbf1e8;--mute:#b79cc2;--ember:#ff6b2c;--rose:#ff3d7f;--gold:#ffc46b;--ok:#5be3a2;--bad:#ff6b7d;--r:20px}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(900px 500px at 85% -10%,#5b1d5a55,transparent),radial-gradient(700px 500px at -10% 40%,#ff6b2c22,transparent),var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.02em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{display:flex;align-items:center;gap:10px;font-family:Georgia,serif;font-size:1.5rem;font-weight:700}
+.logo svg{width:34px;height:34px}
+.btn{padding:11px 22px;border-radius:999px;font-weight:600;background:linear-gradient(135deg,var(--ember),var(--rose));color:#fff;transition:transform .15s,box-shadow .15s;box-shadow:0 8px 24px #ff3d7f33}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--txt)}
+.btn.sm{padding:7px 16px;font-size:.9rem}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:56px 0 70px}
+.hero h1{font-size:clamp(2.4rem,5.5vw,4.4rem);line-height:1.05;margin-bottom:20px}
+.hero p{color:var(--mute);font-size:1.15rem;max-width:30em;margin-bottom:28px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.stack{position:relative;height:320px}
+.stack .card{position:absolute;width:340px;max-width:92%}
+.stack .card:nth-child(1){top:0;right:0;transform:rotate(7deg)}
+.stack .card:nth-child(2){top:110px;left:0;transform:rotate(-6deg)}
+.sec{padding:30px 0 50px}
+.sec h2{font-size:2rem;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.box h3{font-size:1.15rem;margin-bottom:6px}
+.box p{color:var(--mute);font-size:.95rem}
+.ico{font-size:1.8rem;margin-bottom:10px}
+.tier{display:flex;flex-direction:column;gap:10px}
+.tier b{font-size:1.6rem;font-family:Georgia,serif}
+.tier ul{padding-left:18px;color:var(--mute);font-size:.95rem}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-size:.85rem}
+
+/* card */
+.card{aspect-ratio:1.586;border-radius:22px;perspective:1000px;position:relative;cursor:pointer}
+.card .in{position:absolute;inset:0;transition:transform .6s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;padding:20px 22px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 24px 50px #0008}
+.face::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#ffffff33,transparent 70%)}
+.t-classic .face{background:linear-gradient(135deg,#ff6b2c,#ff3d7f)}
+.t-gold .face{background:linear-gradient(135deg,#ffc46b,#e0762c 60%,#a8431f);color:#2a1206}
+.t-black .face{background:linear-gradient(135deg,#3a2347,#0f0714 70%);border:1px solid #6c4a7c}
+.face.back{transform:rotateY(180deg)}
+.card.frozen .face{filter:grayscale(1) brightness(.7)}
+.c-top{display:flex;justify-content:space-between;align-items:center;font-family:Georgia,serif;font-weight:700;font-size:1.15rem}
+.chip{width:42px;height:32px;border-radius:7px;background:linear-gradient(135deg,#ffe9b3,#c9993f)}
+.num{font:600 1.25rem/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em}
+.c-bot{display:flex;justify-content:space-between;align-items:flex-end;font-size:.8rem}
+.stripe{height:42px;background:#000a;margin:6px -22px}
+.cvv{background:#fff;color:#000;border-radius:6px;padding:4px 10px;font:700 1rem ui-monospace,monospace;align-self:flex-end}
+
+/* auth */
+dialog{margin:auto;border:1px solid var(--line);border-radius:26px;background:var(--bg2);color:var(--txt);padding:28px;width:min(420px,92vw)}
+dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
+.tabs{display:flex;background:var(--bg);border-radius:999px;padding:4px;margin-bottom:20px}
+.tabs button{flex:1;padding:9px;border-radius:999px;background:transparent;color:var(--mute);font-weight:600}
+.tabs button.on{background:var(--panel);color:var(--txt)}
+label{display:block;font-size:.85rem;color:var(--mute);margin:12px 0 5px}
+input,select{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);outline:0}
+input:focus,select:focus{border-color:var(--ember)}
+.msg{min-height:1.3em;margin-top:12px;font-size:.9rem;color:var(--bad)}
+.msg.ok{color:var(--ok)}
+.full{width:100%;margin-top:16px}
+.x{float:right;background:none;color:var(--mute);font-size:1.4rem}
+
+/* app */
+#app{display:none}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 18px}
+.nav button{padding:9px 18px;border-radius:999px;background:transparent;color:var(--mute);font-weight:600;white-space:nowrap}
+.nav button.on{background:var(--panel);color:var(--txt);border:1px solid var(--line)}
+.who{display:flex;align-items:center;gap:12px;color:var(--mute)}
+.ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--ember),var(--rose));display:grid;place-items:center;font-weight:700;color:#fff}
+.balance{background:linear-gradient(135deg,#3c1b4c,#2d1839);border:1px solid var(--line);border-radius:28px;padding:28px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.balance small{color:var(--mute)}
+.balance .sum{font:700 clamp(2rem,6vw,3.2rem)/1.1 Georgia,serif}
+.act{display:flex;gap:10px;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
+.cwrap .row{display:flex;gap:8px;margin-top:12px}
+.cwrap .row button{flex:1}
+.list{display:flex;flex-direction:column}
+.tx{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border:0}
+.tx .ic{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:1.2rem}
+.tx .d{flex:1;min-width:0}
+.tx .d small{color:var(--mute);display:block}
+.plus{color:var(--ok);font-weight:700}.minus{font-weight:700}
+.bar{height:10px;border-radius:99px;background:var(--bg);margin:6px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ember),var(--rose))}
+.rate{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pane{display:none}.pane.on{display:block}
+.empty{color:var(--mute);padding:20px 0;text-align:center}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);background:var(--panel);border:1px solid var(--line);padding:12px 22px;border-radius:999px;opacity:0;transition:.3s;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){.hero,.cols,.two{grid-template-columns:1fr}.stack{height:300px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+
+<!-- ============ САЙТ ============ -->
+<div id="site">
+<div class="wrap">
+<header class="top">
+  <div class="logo"><svg viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b2c"/><stop offset="1" stop-color="#ff3d7f"/></linearGradient></defs><path d="M6 6l18 12h16L58 6l-4 28c0 14-10 24-22 24S10 48 10 34z" fill="url(#g)"/><path d="M22 40l10 10 10-10-10-4z" fill="#190d1e"/></svg>Vixen</div>
+  <div><button class="btn ghost sm" data-auth="login">Войти</button> <button class="btn sm" data-auth="reg">Открыть счёт</button></div>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>Банк, который хитрее обычных банков</h1>
+    <p>Откройте счёт за минуту, выпустите карту и переводите деньги без комиссии. Никаких отделений и очередей.</p>
+    <div class="cta"><button class="btn" data-auth="reg">Оформить карту</button><button class="btn ghost" data-auth="login">У меня есть аккаунт</button></div>
+  </div>
+  <div class="stack">
+    <div class="card t-gold"><div class="in"><div class="face"><div class="c-top"><span>Vixen Gold</span><span>🦊</span></div><div class="chip"></div><div class="num">5321 •••• •••• 0042</div><div class="c-bot"><span>ИМЯ ФАМИЛИЯ</span><span>12/30</span></div></div></div></div>
+    <div class="card t-classic"><div class="in"><div class="face"><div class="c-top"><span>Vixen Classic</span><span>🦊</span></div><div class="chip"></div><div class="num">5321 •••• •••• 7781</div><div class="c-bot"><span>ИМЯ ФАМИЛИЯ</span><span>08/30</span></div></div></div></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Всё, что нужно от банка</h2>
+  <div class="grid">
+    <div class="box"><div class="ico">💳</div><h3>Карты за минуту</h3><p>Виртуальная карта сразу после регистрации. Заморозка и лимиты в один тап.</p></div>
+    <div class="box"><div class="ico">⚡</div><h3>Мгновенные переводы</h3><p>По логину клиента Vixen или по номеру карты. Без комиссии.</p></div>
+    <div class="box"><div class="ico">🎯</div><h3>Кэшбэк до 5%</h3><p>Возвращаем часть трат на счёт. Чем выше тариф, тем больше возврат.</p></div>
+    <div class="box"><div class="ico">📊</div><h3>Аналитика трат</h3><p>Видно, куда уходят деньги: категории, история, курсы валют.</p></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Выберите свою карту</h2>
+  <div class="grid">
+    <div class="box tier"><h3>Classic</h3><b>0 ₽</b><ul><li>Кэшбэк 1%</li><li>Бесплатное обслуживание</li><li>Переводы до 100 000 ₽ в месяц</li></ul></div>
+    <div class="box tier"><h3>Gold</h3><b>299 ₽ / мес</b><ul><li>Кэшбэк 3%</li><li>Переводы до 500 000 ₽ в месяц</li><li>Приоритетная поддержка</li></ul></div>
+    <div class="box tier"><h3>Black</h3><b>990 ₽ / мес</b><ul><li>Кэшбэк 5%</li><li>Переводы без лимитов</li><li>Персональный менеджер</li></ul></div>
+  </div>
+</section>
+<footer>Vixen Банк — учебный демо-проект. Это не настоящий банк, деньги и карты виртуальные.</footer>
+</div>
+</div>
+
+<style>
+.acc{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.acc:last-child{border:0}.acc small{display:block;color:var(--mute)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button{padding:8px 14px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--txt)}
+.chips button.on{border-color:var(--ember);background:#ff6b2c22}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 0}
+.stat div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat small{color:var(--mute);display:block}
+.toast.bad{border-color:var(--bad);color:var(--bad)}
+.hint{color:var(--mute);font-size:.85rem;margin-top:8px}
+.filters{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin:14px 0}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+</style>
+
+<!-- ============ КАБИНЕТ ============ -->
+<div id="app">
+<div class="wrap">
+<header class="top">
+  <div class="logo"><svg viewBox="0 0 64 64"><path d="M6 6l18 12h16L58 6l-4 28c0 14-10 24-22 24S10 48 10 34z" fill="#ff6b2c"/><path d="M22 40l10 10 10-10-10-4z" fill="#190d1e"/></svg>Vixen</div>
+  <div class="who"><span id="whoName"></span><div class="ava" id="ava"></div><button class="btn ghost sm" id="logout">Выйти</button></div>
+</header>
+<nav class="nav" id="nav">
+  <button data-p="home" class="on">Главная</button><button data-p="cards">Счета и карты</button><button data-p="pay">Платежи</button><button data-p="goals">Копилки</button><button data-p="hist">История</button><button data-p="prof">Профиль</button>
+</nav>
+
+<div class="pane on" id="p-home">
+  <div class="balance"><div><small>Всего на счетах (в рублях)</small><div class="sum" id="bal"></div><small id="balSub"></small></div>
+    <div class="act"><button class="btn" data-go="pay">Перевести</button><button class="btn ghost" data-act="topup">Пополнить</button><button class="btn ghost" data-go="cards">Карты</button></div></div>
+  <div class="stat"><div><small>Доходы за месяц</small><b class="plus" id="inc"></b></div><div><small>Расходы за месяц</small><b id="exp"></b></div></div>
+  <div class="cols">
+    <div class="box"><h3>Последние операции</h3><div class="list" id="recent"></div></div>
+    <div>
+      <div class="box"><h3>Мои счета</h3><div id="accMini"></div></div>
+      <div class="box" style="margin-top:16px"><h3>Траты по категориям</h3><div id="cats" style="margin-top:10px"></div></div>
+      <div class="box" style="margin-top:16px"><h3>Копилки</h3><div id="goalMini" style="margin-top:10px"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="pane" id="p-cards">
+  <div class="box"><h3>Счета</h3><div id="accList"></div>
+    <div class="chips" style="align-items:center"><select id="ncur" style="width:auto"><option>RUB</option><option>USD</option><option>EUR</option></select><button class="btn ghost sm" id="openAcc">Открыть счёт</button></div></div>
+  <div class="cards" id="cardList" style="margin-top:22px"></div>
+  <div class="box" style="margin-top:26px;max-width:520px"><h3>Выпустить карту</h3>
+    <label for="nt">Тариф</label><select id="nt"><option value="classic">Classic: 0 ₽, кэшбэк 1%</option><option value="gold">Gold: 299 ₽/мес, кэшбэк 3%</option><option value="black">Black: 990 ₽/мес, кэшбэк 5%</option></select>
+    <label for="nacc">К какому счёту</label><select id="nacc"></select>
+    <label for="nn">Имя на карте (латиницей)</label><input id="nn" placeholder="IVAN PETROV" autocomplete="off" style="text-transform:uppercase">
+    <button class="btn full" id="issue">Выпустить карту</button><div class="msg" id="cmsg"></div></div>
+</div>
+
+<div class="pane" id="p-pay"><div class="tri">
+  <div class="box"><h3>Перевод</h3>
+    <label for="tfrom">Со счёта</label><select id="tfrom"></select>
+    <label for="pt">Логин клиента Vixen или номер карты</label><input id="pt" autocomplete="off" placeholder="fox42 или 5321 0000 0000 0000">
+    <label for="pa">Сумма</label><input id="pa" type="number" min="0.01" step="0.01">
+    <label for="pc">Комментарий</label><input id="pc" maxlength="60">
+    <button class="btn full" id="send">Перевести</button></div>
+  <div class="box"><h3>Оплата услуг</h3>
+    <div class="chips" id="cats2"><button class="on">Связь</button><button>Интернет</button><button>ЖКХ</button><button>Транспорт</button><button>Кафе</button><button>Здоровье</button></div>
+    <label for="sfrom">Со счёта</label><select id="sfrom"></select>
+    <label for="sa">Сумма</label><input id="sa" type="number" min="0.01" step="0.01">
+    <button class="btn full" id="pay">Оплатить</button><p class="hint">Кэшбэк начисляется по лучшему тарифу ваших карт.</p></div>
+  <div class="box"><h3>Обмен валюты</h3>
+    <label for="xfrom">Продать со счёта</label><select id="xfrom"></select>
+    <label for="xto">Купить на счёт</label><select id="xto"></select>
+    <label for="xa">Сумма продажи</label><input id="xa" type="number" min="0.01" step="0.01">
+    <p class="hint" id="xprev">Курс: USD 92,40 ₽, EUR 100,15 ₽, комиссия 1%.</p>
+    <button class="btn full" id="xbtn">Обменять</button></div>
+</div></div>
+
+<div class="pane" id="p-goals">
+  <div class="grid" id="goalList"></div>
+  <div class="box" style="margin-top:22px;max-width:520px"><h3>Новая копилка</h3>
+    <label for="gt">Название</label><input id="gt" maxlength="60" placeholder="Отпуск у моря">
+    <label for="gs">Цель, ₽</label><input id="gs" type="number" min="1" step="1">
+    <label for="gd">Срок (необязательно)</label><input id="gd" type="date">
+    <button class="btn full" id="gnew">Создать копилку</button></div>
+</div>
+
+<div class="pane" id="p-hist"><div class="box"><h3>История операций</h3>
+  <div class="filters"><input id="hq" placeholder="Поиск по описанию"><select id="hk"><option value="">Все типы</option><option value="topup">Пополнения</option><option value="transfer_out">Переводы исходящие</option><option value="transfer_in">Переводы входящие</option><option value="payment">Платежи</option><option value="cashback">Кэшбэк</option><option value="exchange_out">Обмен</option><option value="goal">Копилки</option></select><button class="btn ghost sm" id="csv">Скачать CSV</button></div>
+  <small class="hint" id="hcount"></small><div class="list" id="all"></div>
+  <button class="btn ghost full" id="more" style="display:none" data-act="more">Показать ещё</button></div></div>
+
+<div class="pane" id="p-prof"><div class="two">
+  <div class="box"><h3>Личные данные</h3>
+    <div class="stat"><div><small>Логин для переводов</small><b id="pl"></b></div><div><small>Клиент с</small><b id="pc2"></b></div><div><small>Email</small><b id="pe" style="word-break:break-all"></b></div><div><small>Тариф</small><b id="ptier"></b></div></div>
+    <label for="pn">Имя и фамилия</label><input id="pn"><label for="pp">Телефон</label><input id="pp" placeholder="+7 900 000-00-00">
+    <label for="pdob">Дата рождения</label><input id="pdob" type="date"><label for="pad">Адрес</label><input id="pad">
+    <button class="btn full" id="savep">Сохранить</button></div>
+  <div class="box"><h3>Безопасность</h3>
+    <label for="np">Новый пароль (от 6 символов)</label><input id="np" type="password" autocomplete="new-password">
+    <button class="btn ghost full" id="chp">Сменить пароль</button>
+    <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+    <p class="hint" style="margin:0 0 10px">Если вы входили с чужого устройства, завершите все сеансы.</p>
+    <button class="btn ghost full" id="outall">Выйти на всех устройствах</button></div>
+</div></div>
+</div>
+</div>
+
+<!-- ============ ВХОД ============ -->
+<dialog id="auth">
+  <button class="x" id="close" aria-label="Закрыть">×</button>
+  <div class="logo" style="margin-bottom:18px">🦊 Vixen</div>
+  <div class="tabs"><button id="tl" class="on">Вход</button><button id="tr">Регистрация</button></div>
+  <div id="regOnly" style="display:none"><label for="aname">Имя и фамилия</label><input id="aname" autocomplete="name"><label for="alog">Логин (для переводов)</label><input id="alog" autocomplete="username" placeholder="fox42"></div>
+  <label for="aemail">Email</label><input id="aemail" type="email" autocomplete="email">
+  <label for="apass">Пароль</label><input id="apass" type="password" autocomplete="current-password">
+  <button class="btn full" id="go">Войти</button>
+  <div class="msg" id="amsg"></div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 1. ВПИШИТЕ СВОИ ДАННЫЕ SUPABASE (Project Settings → API) ===== */
+const CFG={url:'https://ВАШ-ПРОЕКТ.supabase.co',key:'ВАШ-ANON-КЛЮЧ'};
+/* anon-ключ можно публиковать: данные защищены правилами RLS из setup.sql */
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=(n,c='RUB')=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:c}).format(n);
+const RATE={RUB:1,USD:92.4,EUR:100.15};
+const ICON={topup:'⬇️',transfer_out:'↗️',transfer_in:'↙️',payment:'🧾',cashback:'🎁',exchange_out:'💱',exchange_in:'💱',goal:'🎯',bonus:'🦊'};
+const TIER={classic:'Classic',gold:'Gold',black:'Black'},RANK={classic:1,gold:2,black:3};
+const S={a:[],c:[],t:[],g:[],p:null,user:null};
+let sb,mode='login',cat='Связь',shown=30,ch;
+const ok=typeof supabase!=='undefined'&&/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(CFG.url)&&CFG.key.length>20;
+function toast(t,bad){const e=$('#toast');e.textContent=t;e.classList.toggle('bad',!!bad);e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2800)}
+
+/* ===== вход / регистрация ===== */
+function openAuth(m){mode=m;setMode();$('#amsg').textContent='';$('#auth').showModal()}
+function setMode(){const r=mode==='reg';$('#tl').classList.toggle('on',!r);$('#tr').classList.toggle('on',r);$('#regOnly').style.display=r?'block':'none';$('#go').textContent=r?'Открыть счёт':'Войти';$('#apass').autocomplete=r?'new-password':'current-password'}
+$$('[data-auth]').forEach(b=>b.onclick=()=>openAuth(b.dataset.auth));
+$('#tl').onclick=()=>{mode='login';setMode()};$('#tr').onclick=()=>{mode='reg';setMode()};
+$('#close').onclick=()=>$('#auth').close();
+$('#apass').addEventListener('keydown',e=>e.key==='Enter'&&$('#go').click());
+$('#go').onclick=async()=>{
+ const m=$('#amsg');m.className='msg';
+ if(!ok)return m.textContent='Впишите URL и anon-ключ Supabase в начале скрипта (CFG).';
+ const email=$('#aemail').value.trim(),pw=$('#apass').value;
+ if(!email||pw.length<6)return m.textContent='Введите email и пароль от 6 символов';
+ $('#go').disabled=true;
+ try{
+  if(mode==='reg'){
+   const name=$('#aname').value.trim(),log=$('#alog').value.trim().toLowerCase();
+   if(!name)return m.textContent='Введите имя и фамилию';
+   if(!/^[a-z0-9_]{3,20}$/.test(log))return m.textContent='Логин: 3–20 символов, латиница, цифры и _';
+   const {data:free}=await sb.rpc('login_free',{p_login:log});
+   if(!free)return m.textContent='Такой логин уже занят';
+   const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{login:log,full_name:name}}});
+   if(error)return m.textContent=error.message;
+   if(!data.session){m.className='msg ok';m.textContent='Мы отправили письмо. Подтвердите email и войдите.'}
+  }else{
+   const {error}=await sb.auth.signInWithPassword({email,password:pw});
+   if(error)return m.textContent='Неверный email или пароль';
+  }
+ }finally{$('#go').disabled=false}
+};
+if(ok){sb=supabase.createClient(CFG.url,CFG.key);
+ sb.auth.onAuthStateChange((ev,ses)=>setTimeout(()=>ses?enter(ses.user):leave(),0))}
+async function enter(u){
+ if(S.user&&S.user.id===u.id){S.user=u;return}
+ S.user=u;$('#auth').open&&$('#auth').close();$('#apass').value='';
+ $('#site').style.display='none';$('#app').style.display='block';show('home');await load();
+ if(ch)sb.removeChannel(ch);
+ ch=sb.channel('tx-'+u.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'transactions',filter:'user_id=eq.'+u.id},p=>{load();if(p.new.kind==='transfer_in')toast('Вам пришёл перевод: '+money(p.new.amount,p.new.currency))}).subscribe();
+}
+function leave(){S.user=null;if(ch){sb.removeChannel(ch);ch=null}$('#app').style.display='none';$('#site').style.display='block'}
+$('#logout').onclick=()=>sb.auth.signOut();
+$('#outall').onclick=()=>sb.auth.signOut({scope:'global'});
+
+/* ===== данные ===== */
+async function load(){
+ const [p,a,c,t,g]=await Promise.all([
+  sb.from('profiles').select('*').single(),sb.from('accounts').select('*').order('created_at'),
+  sb.from('cards').select('*').order('created_at'),sb.from('transactions').select('*').order('created_at',{ascending:false}).limit(500),
+  sb.from('goals').select('*').order('created_at')]);
+ S.p=p.data;S.a=(a.data||[]).map(x=>({...x,balance:+x.balance}));S.c=c.data||[];S.t=(t.data||[]).map(x=>({...x,amount:+x.amount}));S.g=(g.data||[]).map(x=>({...x,saved:+x.saved,target:+x.target}));render();
+}
+async function rpc(fn,args,okMsg){const {error}=await sb.rpc(fn,args);if(error){toast(error.message,1);return false}await load();if(okMsg)toast(okMsg);return true}
+
+/* ===== отрисовка ===== */
+const txHTML=t=>{const d=new Date(t.created_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ return `<div class="tx"><div class="ic">${ICON[t.kind]||'•'}</div><div class="d">${esc(t.title)}<small>${esc(t.category)} · ${d}${t.balance_after!=null?' · остаток '+money(t.balance_after,t.currency):''}</small></div><div class="${t.amount>0?'plus':'minus'}">${t.amount>0?'+':''}${t.amount?money(t.amount,t.currency):'—'}</div></div>`};
+const cardHTML=c=>{const a=S.a.find(x=>x.id===c.account_id)||{currency:'RUB'};
+ return `<div class="cwrap"><div class="card t-${c.type} ${c.frozen?'frozen':''}" tabindex="0" role="button" aria-label="Перевернуть карту"><div class="in">
+ <div class="face"><div class="c-top"><span>Vixen ${TIER[c.type]}</span><span>${a.currency}</span></div><div class="chip"></div><div class="num">${c.num.replace(/(.{4})/g,'$1 ').trim()}</div><div class="c-bot"><span>${esc(c.holder)}</span><span>${c.exp}</span></div></div>
+ <div class="face back"><div class="stripe"></div><div class="cvv">CVV ${c.cvv}</div><div class="c-bot"><span>${c.frozen?'Заморожена':'Активна'} · лимит ${money(c.daily_limit,a.currency)}/день</span><span>Vixen</span></div></div></div></div>
+ <div class="row"><button class="btn ghost sm" data-act="freeze" data-id="${c.id}">${c.frozen?'Разморозить':'Заморозить'}</button><button class="btn ghost sm" data-act="limit" data-id="${c.id}">Лимит</button><button class="btn ghost sm" data-act="close" data-id="${c.id}">Закрыть</button></div></div>`};
+const opts=()=>S.a.map(a=>`<option value="${a.id}">${a.currency} · ${money(a.balance,a.currency)}</option>`).join('');
+function render(){
+ const p=S.p||{},tot=S.a.reduce((s,a)=>s+a.balance*RATE[a.currency],0);
+ $('#whoName').textContent=p.full_name||'';$('#ava').textContent=(p.full_name||'?')[0].toUpperCase();
+ $('#bal').textContent=money(tot);$('#balSub').textContent=`Счетов: ${S.a.length} · карт: ${S.c.length}`;
+ const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);
+ const mt=S.t.filter(t=>new Date(t.created_at)>=m0),rub=t=>t.amount*RATE[t.currency];
+ $('#inc').textContent=money(mt.filter(t=>['topup','transfer_in','cashback'].includes(t.kind)).reduce((s,t)=>s+rub(t),0));
+ $('#exp').textContent=money(-mt.filter(t=>['payment','transfer_out'].includes(t.kind)).reduce((s,t)=>s+rub(t),0));
+ const sp={};mt.filter(t=>t.kind==='payment').forEach(t=>sp[t.category]=(sp[t.category]||0)-rub(t));const st=Object.values(sp).reduce((a,b)=>a+b,0);
+ $('#cats').innerHTML=st?Object.entries(sp).map(([k,v])=>`<div>${esc(k)}<span style="float:right;color:var(--mute)">${money(v)}</span></div><div class="bar"><i style="width:${v/st*100}%"></i></div>`).join(''):'<div class="empty">Платежи появятся здесь</div>';
+ $('#recent').innerHTML=S.t.slice(0,6).map(txHTML).join('')||'<div class="empty">Операций пока нет</div>';
+ $('#accMini').innerHTML=S.a.map(a=>`<div class="acc"><span>Счёт ${a.currency}</span><b>${money(a.balance,a.currency)}</b></div>`).join('');
+ $('#goalMini').innerHTML=S.g.slice(0,3).map(g=>`<div>${esc(g.title)}<span style="float:right;color:var(--mute)">${Math.min(100,g.saved/g.target*100).toFixed(0)}%</span></div><div class="bar"><i style="width:${Math.min(100,g.saved/g.target*100)}%"></i></div>`).join('')||'<div class="empty">Создайте первую копилку</div>';
+ $('#accList').innerHTML=S.a.map(a=>`<div class="acc"><div><b>Счёт ${a.currency}</b><small>№ ${a.id.slice(0,8).toUpperCase()} · карт: ${S.c.filter(c=>c.account_id===a.id).length}</small></div><div style="text-align:right"><b>${money(a.balance,a.currency)}</b><br><button class="btn ghost sm" data-act="topup" data-id="${a.id}">Пополнить</button></div></div>`).join('');
+ $('#cardList').innerHTML=S.c.map(cardHTML).join('')||'<div class="empty">Карт пока нет. Выпустите первую ниже.</div>';
+ ['#tfrom','#sfrom','#xfrom','#xto','#nacc'].forEach(s=>{const e=$(s),v=e.value;e.innerHTML=opts();if(v)e.value=v});
+ if($('#xto').value===$('#xfrom').value&&S.a[1])$('#xto').selectedIndex=1;
+ $('#goalList').innerHTML=S.g.map(g=>{const pc=Math.min(100,g.saved/g.target*100);return `<div class="box"><h3>${esc(g.title)}</h3><div class="bar" style="margin-top:12px"><i style="width:${pc}%"></i></div><div>${money(g.saved)} из ${money(g.target)} (${pc.toFixed(0)}%)</div>${g.deadline?`<p class="hint">До ${new Date(g.deadline).toLocaleDateString('ru-RU')}</p>`:''}<div class="chips"><button data-act="gdep" data-id="${g.id}">Пополнить</button><button data-act="gwd" data-id="${g.id}">Вывести</button><button data-act="gdel" data-id="${g.id}">Удалить</button></div></div>`}).join('')||'<div class="empty">Копилок пока нет. Создайте первую ниже.</div>';
+ $('#pl').textContent=p.login||'';$('#pe').textContent=S.user?.email||'';$('#pc2').textContent=p.created_at?new Date(p.created_at).toLocaleDateString('ru-RU'):'';
+ const best=S.c.reduce((b,c)=>RANK[c.type]>(RANK[b]||0)?c.type:b,'');$('#ptier').textContent=best?TIER[best]:'Нет карты';
+ if(document.activeElement.closest('#p-prof')===null){$('#pn').value=p.full_name||'';$('#pp').value=p.phone||'';$('#pdob').value=p.birth_date||'';$('#pad').value=p.address||''}
+ hist();
+}
+function hist(){const q=$('#hq').value.toLowerCase(),k=$('#hk').value,f=S.t.filter(t=>(!k||t.kind===k)&&(!q||(t.title+t.category).toLowerCase().includes(q)));
+ $('#all').innerHTML=f.slice(0,shown).map(txHTML).join('')||'<div class="empty">Ничего не найдено</div>';$('#more').style.display=f.length>shown?'block':'none';$('#hcount').textContent=f.length+' операций'}
+$('#hq').oninput=$('#hk').onchange=()=>{shown=30;hist()};
+$('#csv').onclick=()=>{const rows=[['Дата','Тип','Категория','Описание','Сумма','Валюта','Остаток']].concat(S.t.map(t=>[new Date(t.created_at).toLocaleString('ru-RU'),t.kind,t.category,t.title,t.amount,t.currency,t.balance_after??'']));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n')],{type:'text/csv'}));a.download='vixen-history.csv';a.click()};
+
+/* ===== навигация и действия ===== */
+function show(p){$$('.pane').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p))}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.p)};
+$$('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+$('#cats2').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;$$('#cats2 button').forEach(x=>x.classList.toggle('on',x===b))};
+const ask=(t,d)=>parseFloat((prompt(t,d)||'').replace(',','.'));
+$('#app').addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');
+ if(!b){const c=e.target.closest('.card');if(c)c.classList.toggle('flip');return}
+ const id=b.dataset.id,a=b.dataset.act,card=S.c.find(c=>c.id===id),g=S.g.find(x=>x.id===id);
+ if(a==='more'){shown+=30;hist()}
+ if(a==='topup'){const v=ask('Сумма пополнения (демо):','10000');if(v>0)rpc('topup',{p_account:id||S.a[0].id,p_amount:v},'Счёт пополнен')}
+ if(a==='freeze')rpc('set_card',{p_card:id,p_frozen:!card.frozen,p_limit:card.daily_limit},card.frozen?'Карта разморожена':'Карта заморожена');
+ if(a==='limit'){const v=ask('Дневной лимит карты:',card.daily_limit);if(v>=0)rpc('set_card',{p_card:id,p_frozen:card.frozen,p_limit:v},'Лимит обновлён')}
+ if(a==='close'&&confirm('Закрыть карту навсегда?'))rpc('close_card',{p_card:id},'Карта закрыта');
+ if(a==='gdep'){const v=ask('Сколько положить в копилку, ₽:','1000'),acc=S.a.find(x=>x.currency==='RUB');if(v>0&&acc)rpc('goal_move',{p_goal:id,p_account:acc.id,p_amount:v},'Копилка пополнена')}
+ if(a==='gwd'){const v=ask('Сколько вывести, ₽:',g.saved),acc=S.a.find(x=>x.currency==='RUB');if(v>0&&acc)rpc('goal_move',{p_goal:id,p_account:acc.id,p_amount:-v},'Деньги возвращены на счёт')}
+ if(a==='gdel'){if(g.saved>0)return toast('Сначала выведите деньги из копилки',1);if(confirm('Удалить копилку?'))sb.from('goals').delete().eq('id',id).then(({error})=>error?toast(error.message,1):load())}
+});
+$('#openAcc').onclick=()=>rpc('open_account',{p_cur:$('#ncur').value},'Счёт открыт');
+$('#issue').onclick=async()=>{const m=$('#cmsg'),n=$('#nn').value.trim();m.className='msg';
+ if(!/^[A-Za-z]+ [A-Za-z]+$/.test(n))return m.textContent='Введите имя и фамилию латиницей, например IVAN PETROV';
+ if(await rpc('issue_card',{p_account:$('#nacc').value,p_type:$('#nt').value,p_holder:n},'Карта выпущена 🦊')){$('#nn').value='';m.textContent=''}else m.textContent=''};
+$('#send').onclick=async()=>{const to=$('#pt').value.trim(),v=parseFloat($('#pa').value);if(!to||!(v>0))return toast('Укажите получателя и сумму',1);
+ if(await rpc('transfer',{p_from:$('#tfrom').value,p_to:to,p_amount:v,p_comment:$('#pc').value.trim()},'Перевод выполнен'))$('#pt').value=$('#pa').value=$('#pc').value=''};
+$('#pay').onclick=async()=>{const v=parseFloat($('#sa').value);if(!(v>0))return toast('Введите сумму',1);if(await rpc('pay_service',{p_account:$('#sfrom').value,p_category:cat,p_amount:v},'Оплачено'))$('#sa').value=''};
+function xp(){const a=S.a.find(x=>x.id===$('#xfrom').value),b=S.a.find(x=>x.id===$('#xto').value),v=parseFloat($('#xa').value);
+ $('#xprev').textContent=a&&b&&v>0&&a.id!==b.id?`Вы получите ≈ ${money(Math.round(v*RATE[a.currency]/RATE[b.currency]*0.99*100)/100,b.currency)}`:'Курс: USD 92,40 ₽, EUR 100,15 ₽, комиссия 1%.'}
+['#xfrom','#xto','#xa'].forEach(s=>$(s).oninput=xp);
+$('#xbtn').onclick=async()=>{const v=parseFloat($('#xa').value);if(!(v>0))return toast('Введите сумму',1);if(await rpc('exchange',{p_from:$('#xfrom').value,p_to:$('#xto').value,p_amount:v},'Обмен выполнен'))$('#xa').value=''};
+$('#gnew').onclick=async()=>{const t=$('#gt').value.trim(),s=parseFloat($('#gs').value);if(!t||!(s>0))return toast('Укажите название и цель',1);
+ const {error}=await sb.from('goals').insert({user_id:S.user.id,title:t,target:s,deadline:$('#gd').value||null});if(error)return toast(error.message,1);$('#gt').value=$('#gs').value=$('#gd').value='';toast('Копилка создана');load()};
+$('#savep').onclick=async()=>{const n=$('#pn').value.trim();if(!n)return toast('Введите имя',1);
+ const {error}=await sb.from('profiles').update({full_name:n,phone:$('#pp').value.trim(),address:$('#pad').value.trim(),birth_date:$('#pdob').value||null}).eq('id',S.user.id);error?toast(error.message,1):(toast('Профиль сохранён'),load())};
+$('#chp').onclick=async()=>{const p=$('#np').value;if(p.length<6)return toast('Пароль не короче 6 символов',1);const {error}=await sb.auth.updateUser({password:p});error?toast(error.message,1):(toast('Пароль изменён'),$('#np').value='')};
+</script>
+</body>
+</html>
